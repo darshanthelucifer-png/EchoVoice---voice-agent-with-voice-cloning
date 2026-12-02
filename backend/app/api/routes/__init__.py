@@ -2,33 +2,46 @@
 API Routes Package (backend/app/api/routes/__init__.py)
 -------------------------------------------------------
 Exports all individual API routers.
+
+Each router is imported defensively: a router whose optional native dependencies
+(torch, scipy, faiss, ...) cannot load on this host is skipped with a logged warning
+instead of preventing the whole API from starting. `ROUTER_IMPORT_ERRORS` records why.
 """
 
-from app.api.routes.auth import router as auth_router
-from app.api.routes.health import router as health_router
-from app.api.routes.voice_profiles import router as voice_profiles_router
-from app.api.routes.tts import router as tts_router
-from app.api.routes.tts_jobs import router as tts_jobs_router
-from app.api.routes.asr import router as asr_router
-from app.api.routes.rag import router as rag_router
-from app.api.routes.knowledge import router as knowledge_router
-from app.api.routes.chat import router as chat_router
-from app.api.routes.metrics import router as metrics_router
-from app.api.routes.ws_realtime import router as ws_realtime_router
-from app.api.routes.song import router as song_router
+from importlib import import_module
+from typing import Dict, List, Tuple
 
-__all__ = [
-    "auth_router",
-    "health_router",
-    "voice_profiles_router",
-    "tts_router",
-    "tts_jobs_router",
-    "asr_router",
-    "rag_router",
-    "knowledge_router",
-    "chat_router",
-    "metrics_router",
-    "ws_realtime_router",
-    "song_router",
+from fastapi import APIRouter
+
+from app.core.logging import logger
+
+_ROUTER_MODULES: List[Tuple[str, str]] = [
+    ("auth_router", "app.api.routes.auth"),
+    ("health_router", "app.api.routes.health"),
+    ("cloud_voice_router", "app.api.routes.cloud_voice"),
+    ("studio_router", "app.api.routes.studio"),
+    ("voice_profiles_router", "app.api.routes.voice_profiles"),
+    ("tts_router", "app.api.routes.tts"),
+    ("tts_jobs_router", "app.api.routes.tts_jobs"),
+    ("asr_router", "app.api.routes.asr"),
+    ("rag_router", "app.api.routes.rag"),
+    ("knowledge_router", "app.api.routes.knowledge"),
+    ("chat_router", "app.api.routes.chat"),
+    ("metrics_router", "app.api.routes.metrics"),
+    ("ws_realtime_router", "app.api.routes.ws_realtime"),
+    ("song_router", "app.api.routes.song"),
 ]
 
+AVAILABLE_ROUTERS: Dict[str, APIRouter] = {}
+ROUTER_IMPORT_ERRORS: Dict[str, str] = {}
+
+for _name, _module in _ROUTER_MODULES:
+    try:
+        AVAILABLE_ROUTERS[_name] = import_module(_module).router
+    except Exception as _exc:  # ImportError, OSError (DLL policy), etc.
+        ROUTER_IMPORT_ERRORS[_name] = f"{type(_exc).__name__}: {_exc}"
+        logger.warning(f"Router '{_name}' disabled — dependency failed to load: {_exc}")
+
+globals().update(AVAILABLE_ROUTERS)
+
+__all__ = ["AVAILABLE_ROUTERS", "ROUTER_IMPORT_ERRORS", *AVAILABLE_ROUTERS.keys()]

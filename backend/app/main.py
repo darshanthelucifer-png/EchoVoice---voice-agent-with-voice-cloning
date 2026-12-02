@@ -21,20 +21,7 @@ from app.core.config import settings
 from app.core.logging import logger
 from app.core.database import init_db
 from app.core.rate_limit import limiter
-from app.api.routes import (
-    auth_router,
-    health_router,
-    voice_profiles_router,
-    tts_router,
-    tts_jobs_router,
-    asr_router,
-    rag_router,
-    knowledge_router,
-    chat_router,
-    metrics_router,
-    ws_realtime_router,
-    song_router,
-)
+from app.api.routes import AVAILABLE_ROUTERS, ROUTER_IMPORT_ERRORS
 
 
 @asynccontextmanager
@@ -65,6 +52,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         raise exc
 
     logger.info(f"Configured models: ASR={settings.ASR_MODEL} | LLM={settings.LLM_MODEL} | TTS={settings.TTS_ENGINE}")
+
+    # Pre-connect to hosted inference Spaces in the background so the first request skips the
+    # handshake. No model weights are downloaded — these are remote GPU endpoints.
+    if "hf_space" in settings.CLOUD_PROVIDER_ORDER and settings.APP_ENV != "testing":
+        import asyncio
+        from app.ai.cloud.providers import ALL_PROVIDERS, space_pool
+        spaces = [p.space_id for hosts in ALL_PROVIDERS.values() for p in hosts.values() if getattr(p, "space_id", "")]
+        asyncio.get_running_loop().run_in_executor(None, space_pool.warm, spaces)
     logger.info(f"{settings.APP_NAME} startup complete. Ready to receive requests.")
 
     yield  # Application runs here
@@ -103,21 +98,12 @@ def create_application() -> FastAPI:
     )
 
     # Root Health Check (unversioned for load balancers)
-    app.include_router(health_router)
-
-    # Versioned API Routers (/api/v1)
-    app.include_router(health_router, prefix=settings.API_V1_STR)
-    app.include_router(auth_router, prefix=settings.API_V1_STR)
-    app.include_router(voice_profiles_router, prefix=settings.API_V1_STR)
-    app.include_router(tts_router, prefix=settings.API_V1_STR)
-    app.include_router(tts_jobs_router, prefix=settings.API_V1_STR)
-    app.include_router(asr_router, prefix=settings.API_V1_STR)
-    app.include_router(rag_router, prefix=settings.API_V1_STR)
-    app.include_router(knowledge_router, prefix=settings.API_V1_STR)
-    app.include_router(chat_router, prefix=settings.API_V1_STR)
-    app.include_router(metrics_router, prefix=settings.API_V1_STR)
-    app.include_router(ws_realtime_router, prefix=settings.API_V1_STR)
-    app.include_router(song_router, prefix=settings.API_V1_STR)
+    if "health_router" in AVAILABLE_ROUTERS:
+        app.include_router(AVAILABLE_ROUTERS["health_router"])  # unversioned /health probe
+    for router in AVAILABLE_ROUTERS.values():
+        app.include_router(router, prefix=settings.API_V1_STR)
+    if ROUTER_IMPORT_ERRORS:
+        logger.warning(f"Disabled routers (missing native deps on this host): {sorted(ROUTER_IMPORT_ERRORS)}")
 
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):
