@@ -124,6 +124,22 @@ generation is recorded with TTFA, total time, model, host and estimated cost (`/
   They are run by third parties (reference audio is sent to them) and may sleep or disappear at any time.
   No keyless mirror exists for kn/ta/te/ml/mr/bn/gu — those still need the ZeroGPU IndicF5 Space.
 
+### Indian Voices (Voice Studio → Indian Voices)
+Ready-made voices (no cloning) for 20 Indian languages incl. **Sanskrit**: Indic Parler-TTS (AI4Bharat,
+ZeroGPU mirrors; native pace/pitch/expressiveness via its description prompt), Mithi v1 Flash (ZeroGPU,
+11 languages) and **Alpa Sanskrit on a free CPU Space: no key and no quota** (measured ~9 s for 8 s of speech).
+If a voice's engine is out of quota, a same-language voice on another engine is used and the UI says so.
+
+### Cloud Song Studio (`/song-studio`)
+The original Song Studio needs local torch/scipy (RVC) and is kept under **Classic**. The cloud studio adds:
+create a song from lyrics + style (ACE-Step 1.5 / v1, any script), an AI songwriter (idea → lyrics + song),
+**sing in your cloned voice in 600+ languages** (OmniVoice Singing) with optional generated backing music,
+voice swap / cover (HT-Demucs stems on a free CPU Space → Seed-VC singing conversion → remix),
+Sanskrit śloka chanting (Vāgdhenu, meter-aware), stem downloads and a vocals/music/key remixer.
+Uploading songs requires confirming you have rights to them; covers use only voices with recorded consent.
+GPU models run on ZeroGPU: anonymous quota is a few runs/day, so set a **free** `HF_TOKEN` for regular use.
+Stem separation on the free CPU Space is keyless but slow (measured ~20 min under load).
+
 ### Run
 ```bash
 cd backend && pip install -r requirements.txt   # light deps for the cloud path

@@ -19,6 +19,7 @@ _ROUTER_MODULES: List[Tuple[str, str]] = [
     ("auth_router", "app.api.routes.auth"),
     ("health_router", "app.api.routes.health"),
     ("cloud_voice_router", "app.api.routes.cloud_voice"),
+    ("studio_router", "app.api.routes.studio"),
     ("voice_profiles_router", "app.api.routes.voice_profiles"),
     ("tts_router", "app.api.routes.tts"),
     ("tts_jobs_router", "app.api.routes.tts_jobs"),
