@@ -7,7 +7,7 @@
  */
 
 import { useState } from "react";
-import { Settings, Sliders, Palette, Volume2, Music } from "lucide-react";
+import { Settings, Palette, Volume2, Music } from "lucide-react";
 
 export function SettingsPage() {
   const [themeReactive, setThemeReactive] = useState(true);

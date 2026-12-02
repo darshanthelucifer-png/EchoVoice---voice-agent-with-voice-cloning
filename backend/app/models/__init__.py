@@ -11,6 +11,7 @@ from app.models.tts_job import TTSJob, JobStatus
 from app.models.conversation import Conversation, Message
 from app.models.document import Document
 from app.models.metric import LatencyMetric
+from app.models.cloud_generation import CloudGeneration
 
 __all__ = [
     "BaseModelMixin",
@@ -22,4 +23,5 @@ __all__ = [
     "Message",
     "Document",
     "LatencyMetric",
+    "CloudGeneration",
 ]

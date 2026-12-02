@@ -81,7 +81,7 @@ function stageIndex(stage: JobStage): number {
 export function SongStudioPage() {
   const [dragOver, setDragOver] = useState(false);
   const [songFile, setSongFile] = useState<File | null>(null);
-  const [songId, setSongId] = useState<string | null>(null);
+  const [, setSongId] = useState<string | null>(null);
   const [jobStage, setJobStage] = useState<JobStage>("idle");
   const [progress, setProgress] = useState(0);
   const [etaSeconds, setEtaSeconds] = useState<number | null>(null);

@@ -204,6 +204,22 @@ class Settings(BaseSettings):
     SONG_QUALITY_SIMILARITY_GATE: float = 0.85       # Biometric likeness target (>= 0.85)
     SONG_OCTAVE_ERROR_TOLERANCE_HZ: float = 12.0     # Pitch tracking discrepancy tolerance
 
+    # --- Cloud Voice Engine (hosted inference; no local model weights) ---
+    # fal.ai key (paid, pay-per-use, dedicated warm GPUs). Server-side only — never sent to the browser.
+    FAL_KEY: str = Field(default="", description="fal.ai API key for hosted Qwen3-TTS / Chatterbox")
+    # Comma-separated provider preference. 'fal' = paid low-latency API, 'hf_space' = official
+    # Hugging Face Spaces on ZeroGPU (free, quota-limited, can queue). Missing keys are skipped.
+    CLOUD_PROVIDER_ORDER: str = "fal,hf_space,hf_space_free"
+    CLOUD_DIR: Path = Path("./data/cloud")
+    CLOUD_REQUEST_TIMEOUT_S: float = 180.0       # per-chunk inference timeout
+    CLOUD_MAX_RETRIES: int = 1                   # retries per provider before falling back
+    CLOUD_PROVIDER_COOLDOWN_S: float = 600.0     # circuit-breaker pause after quota/outage errors
+    CLOUD_MAX_TEXT_CHARS: int = 5000             # per generation request
+    CLOUD_DAILY_CHAR_LIMIT: int = 20000          # per user per UTC day (usage limit)
+    CLOUD_MAX_CONCURRENT_JOBS: int = 2           # global in-process generation workers
+    CLOUD_CACHE_ENABLED: bool = True             # reuse identical chunk generations
+    CLOUD_REFERENCE_MAX_SECONDS: float = 15.0    # trimmed reference sent to providers
+
     # --- Rate Limiting ---
     RATE_LIMIT_DEFAULT: str = "100/minute"
     RATE_LIMIT_AUTH: str = "20/minute"
@@ -223,6 +239,7 @@ class Settings(BaseSettings):
             self.DOCUMENTS_DIR,
             self.RVC_MODELS_DIR,
             self.SONG_STUDIO_DIR,
+            self.CLOUD_DIR,
         ]:
             directory.mkdir(parents=True, exist_ok=True)
 

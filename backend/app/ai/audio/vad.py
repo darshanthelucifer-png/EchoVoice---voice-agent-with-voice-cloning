@@ -12,7 +12,10 @@ PYTHON CONCEPTS DEMONSTRATED:
 
 from typing import List, Dict, Tuple, Optional
 import numpy as np
-import torch
+try:  # torch is optional: cloud-first deployments run without local neural models
+    import torch
+except Exception:  # ImportError or OS-level DLL policy blocks
+    torch = None
 from scipy import signal
 
 from app.core.logging import logger, timed_step
