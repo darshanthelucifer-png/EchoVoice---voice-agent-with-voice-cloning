@@ -42,12 +42,16 @@
 }
 
 /* ── Base Reset ───────────────────────────────────────────────────── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* Must live in the base layer: unlayered rules beat every Tailwind v4 utility,
+   which previously disabled all p-*/m-*/gap spacing classes across the app. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {

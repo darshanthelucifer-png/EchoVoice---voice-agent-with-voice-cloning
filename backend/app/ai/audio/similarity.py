@@ -12,12 +12,18 @@ PYTHON CONCEPTS DEMONSTRATED:
 - Pydantic/Dataclass Structured Results: Fully type-hinted outputs for API and CLI consumers.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Optional, Union, Tuple, Dict, Any
 import numpy as np
-import torch
-import torch.nn.functional as F
+try:  # torch is optional: cloud-first deployments run without local neural models
+    import torch
+    import torch.nn.functional as F
+except Exception:
+    torch = None
+    F = None
 
 from app.core.config import settings
 from app.core.logging import logger, timed_step
