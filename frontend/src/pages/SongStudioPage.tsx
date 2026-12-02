@@ -21,6 +21,7 @@ import {
   ArrowRight, CheckCircle, AlertTriangle, Loader2, Sliders, FileAudio,
 } from "lucide-react";
 import { API_BASE, getAuthToken } from "../services/api";
+import { CloudSongStudio } from "../components/studio/CloudSongStudio";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -78,7 +79,7 @@ function stageIndex(stage: JobStage): number {
 
 // ── Main Component ─────────────────────────────────────────────────────────────
 
-export function SongStudioPage() {
+export function SongStudioClassic() {
   const [dragOver, setDragOver] = useState(false);
   const [songFile, setSongFile] = useState<File | null>(null);
   const [, setSongId] = useState<string | null>(null);
@@ -698,6 +699,32 @@ export function SongStudioPage() {
           )}
         </AnimatePresence>
       </div>
+    </div>
+  );
+}
+
+// ── Page wrapper: cloud Song Studio by default, the original local pipeline under "Classic" ──
+
+const SONG_MODE_KEY = "echovoice_song_mode";
+
+export function SongStudioPage() {
+  const [mode, setMode] = useState<"cloud" | "classic">(
+    () => (localStorage.getItem(SONG_MODE_KEY) as "cloud" | "classic") || "cloud",
+  );
+  const choose = (m: "cloud" | "classic") => { setMode(m); localStorage.setItem(SONG_MODE_KEY, m); };
+  return (
+    <div className="min-h-screen pt-16 text-white" style={{ background: "radial-gradient(1200px 500px at 70% -10%, rgba(167,139,250,0.12), transparent), linear-gradient(180deg, #000 0%, #070518 100%)" }}>
+      <div className="mx-auto flex max-w-7xl justify-end px-4 pt-4 sm:px-6">
+        <div className="inline-flex rounded-full border border-white/10 bg-white/[0.03] p-1 text-xs" role="tablist" aria-label="Song studio mode">
+          {([["cloud", "Cloud Song Studio"], ["classic", "Classic (local GPU)"]] as const).map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={mode === k} onClick={() => choose(k)}
+              className={`rounded-full px-3 py-1.5 font-medium transition ${mode === k ? "bg-white text-black" : "text-slate-400 hover:text-white"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {mode === "cloud" ? <CloudSongStudio /> : <SongStudioClassic />}
     </div>
   );
 }

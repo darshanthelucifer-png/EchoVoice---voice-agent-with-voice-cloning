@@ -197,6 +197,8 @@ async function request<T>(path: string, init: RequestInit = {}, auth = true): Pr
   return json.data as T;
 }
 
+export { request as apiRequest };
+
 /** Appends the session token so <audio>/wavesurfer can stream protected audio. */
 export async function authedAudioUrl(path: string): Promise<string> {
   const token = await getValidAuthToken();
