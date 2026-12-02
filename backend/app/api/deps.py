@@ -11,7 +11,7 @@ PYTHON CONCEPTS DEMONSTRATED:
 
 from typing import AsyncGenerator, Optional
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Query, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -68,7 +68,7 @@ async def get_current_user(
 async def get_current_user_flexible(
     db: AsyncSession = Depends(get_db),
     token_header: Optional[str] = Depends(oauth2_scheme_optional),
-    token_query: Optional[str] = None
+    token_query: Optional[str] = Query(None, alias="token"),
 ) -> Optional[User]:
     """
     Validates token from either Authorization header or ?token= query parameter.

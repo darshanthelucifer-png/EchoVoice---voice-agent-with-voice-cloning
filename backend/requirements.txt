@@ -46,6 +46,11 @@ langchain-text-splitters>=0.2.0
 sentence-transformers>=2.5.0
 pypdf>=4.0.0
 
+# --- Cloud Voice Engine (hosted inference; no local model weights) ---
+gradio_client>=1.3.0        # official Hugging Face Spaces (ZeroGPU) for Qwen3-TTS / Chatterbox / CosyVoice3 / IndicF5
+greenlet>=3.0.0             # required by SQLAlchemy asyncio
+email-validator>=2.0.0      # required by pydantic EmailStr in auth schemas
+
 # --- Testing & Quality Assurance ---
 pytest>=8.0.0
 pytest-asyncio>=0.23.5

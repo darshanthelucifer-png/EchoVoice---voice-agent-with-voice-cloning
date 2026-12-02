@@ -114,7 +114,6 @@ export function TalkPage() {
               <>
                 <motion.div
                   className="absolute rounded-full"
-                  style={{ background: pulseColor }}
                   animate={{ scale: [1, 1.5, 1], opacity: [0.6, 0, 0.6] }}
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                   style={{ width: 200, height: 200, background: pulseColor }}
