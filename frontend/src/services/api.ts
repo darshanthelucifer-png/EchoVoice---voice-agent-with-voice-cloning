@@ -100,7 +100,7 @@ export interface UserProfile {
   updated_at: string;
 }
 
-export const API_BASE = "http://localhost:8000/api/v1";
+export const API_BASE: string = import.meta.env.VITE_API_BASE ?? "http://localhost:8000/api/v1";
 export const TOKEN_KEY = "echovoice_token";
 
 // -------------------------------------------------------------
