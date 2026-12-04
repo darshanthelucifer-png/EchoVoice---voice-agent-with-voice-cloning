@@ -4,6 +4,20 @@ EchoVoice is a production-grade, real-time conversational voice agent with Retri
 
 ---
 
+## Screenshots
+
+All results below come from real hosted inference runs (no mock audio). More screenshots are in [`docs/screenshots/`](docs/screenshots).
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/01_home_hero.png) **Home** | ![Voice clone in Hindi](docs/screenshots/05_voice_studio_hindi_clone_result.png) **Voice Studio:** a cloned voice speaking Hindi (18 s) |
+| ![Models and providers](docs/screenshots/06_voice_studio_models_providers.png) **Models & providers:** live health and latency | ![Indian voices](docs/screenshots/09_indian_voices_hindi_sanskrit_tamil_results.png) **Indian Voices:** Hindi, Sanskrit, Tamil (20 languages) |
+| ![Song created](docs/screenshots/16_song_created_bollywood_dance.png) **Song Studio:** a 1-minute Hindi song from lyrics + style | ![Sing in my voice](docs/screenshots/19_song_sing_kannada_result.png) **Sing in my voice & voice swap / cover** |
+| ![Voice swap](docs/screenshots/20_song_voice_swap_cover_setup.png) **Voice swap** with a rights-confirmation gate | ![Remix](docs/screenshots/17_song_remix_result.png) **Remix:** vocal/music balance and key change |
+| ![API docs](docs/screenshots/22_api_docs_studio_endpoints.png) **REST API** (FastAPI / OpenAPI) | ![Tests](docs/screenshots/23_backend_tests_passing.png) **Backend tests** |
+
+---
+
 ## Architecture Overview
 
 ```
